@@ -1,0 +1,10 @@
+{
+  "name": "Gokarna Trip Manager",
+  "short_name": "Gokarna Trip",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f2",
+  "theme_color": "#102a2a",
+  "description": "Offline personal Gokarna trip planner and expense tracker.",
+  "icons": []
+}

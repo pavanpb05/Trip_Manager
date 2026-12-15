@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a2a">
+<meta name="description" content="Private offline Gokarna trip planner, packing checklist and shared expense tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gokarna Trip Manager</title>
+<style>
+:root{--bg:#f4f6f2;--panel:#fff;--ink:#173332;--muted:#687c78;--line:#e1e9e4;--accent:#147d70;--accent2:#e4f2ed;--warn:#fff2d9;--shadow:0 8px 28px #183b3210}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(135deg,#102a2a,#17665b);color:white;padding:22px 18px 20px;border-radius:0 0 24px 24px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:22px;margin:0}header p{margin:7px 0 0;color:#d3e8e1;font-size:13px}
+.pill{border:1px solid #ffffff55;border-radius:30px;padding:5px 9px;font-size:11px;white-space:nowrap}
+main{max-width:760px;margin:auto;padding:16px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:55px}
+.tabs button b{font-size:19px;font-weight:500}.tabs button.active{color:var(--accent);font-weight:700}
+.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:8px 0 12px}h3{font-size:15px;margin:0 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 0 12px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.metric small{color:var(--muted);display:block}.metric strong{font-size:21px}
+.muted{color:var(--muted);font-size:13px}.tiny{font-size:11px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.stack{display:grid;gap:9px}
+button,.btn{cursor:pointer;border:0;border-radius:11px;background:var(--accent);color:white;padding:10px 13px;font:inherit;font-weight:650}
+button.secondary,.btn.secondary{background:var(--accent2);color:var(--accent)}button.ghost{background:transparent;color:var(--accent);padding:7px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+label{font-size:12px;color:var(--muted);display:block;margin:2px 0 5px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);margin:2px 0 0}.item.done span{text-decoration:line-through;color:#82918d}
+.tag{display:inline-block;background:var(--accent2);color:var(--accent);padding:3px 8px;border-radius:20px;font-size:11px;margin:2px}
+.bar{height:8px;background:#e6eeea;border-radius:20px;overflow:hidden}.bar span{height:100%;display:block;background:var(--accent);width:0}
+.activity{border-left:3px solid #9ac9b8;padding:2px 0 12px 13px;margin-left:6px}.activity:last-child{padding-bottom:0}.time{font-size:11px;color:var(--accent);font-weight:750}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}
+.notice{background:var(--warn);border-radius:12px;padding:11px;font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.hidden{display:none!important}
+@media(min-width:650px){body{padding-bottom:25px}.tabs{position:static;max-width:760px;margin:15px auto 0;border:1px solid var(--line);border-radius:15px}.tabs button{font-size:12px;flex-direction:row}.tabs button b{font-size:16px}main{padding-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Gokarna Trip Manager</h1><p>18–20 December 2026 · 2 travellers</p></div><span class="pill">● Saves on this device</span></div></header>
+<main>
+<section id="dashboard" class="page active">
+ <h2>Your trip at a glance</h2>
+ <div class="grid">
+  <div class="metric"><small>Arrival</small><strong>Sat · 6:00 AM</strong><div class="tiny">19 December</div></div>
+  <div class="metric"><small>Return bus</small><strong>Sun · 9:00 PM</strong><div class="tiny">20 December</div></div>
+  <div class="metric"><small>Scooter quote</small><strong>₹500/day</strong><div class="tiny">Confirm terms & helmets</div></div>
+  <div class="metric"><small>Stay location</small><strong>~1 km walk</strong><div class="tiny">From Gokarna Main Beach</div></div>
+ </div>
+ <div class="card" style="margin-top:12px"><div class="row"><h3>Trip preparation</h3><b id="progressText">0%</b></div><div class="bar"><span id="progressBar"></span></div><p class="muted" id="progressDetail">Tick off your packing and preparation items.</p></div>
+ <div class="card"><h3>Important reminders</h3><div class="item"><span>☑</span><span>Outbound and return buses booked.</span></div><div class="item"><span>☑</span><span>Stay booked. Confirm Sunday luggage storage and washroom access.</span></div><div class="item"><span>☐</span><span>Confirm scooter deposit, fuel, return deadline and two helmets.</span></div><div class="item"><span>☐</span><span>Recheck weather and beach safety notices before each beach visit.</span></div></div>
+ <div class="card"><h3>Quick spending summary</h3><div class="grid"><div><small class="muted">Total recorded</small><div style="font-size:24px;font-weight:750" id="dashTotal">₹0</div></div><div><small class="muted">Per traveller (equal split)</small><div style="font-size:24px;font-weight:750" id="dashEach">₹0</div></div></div><button class="secondary" onclick="showPage('expenses')">Open expense tracker</button></div>
+ <div class="notice">Offline note: the planner and saved entries work without internet. Weather, live maps, current prices and navigation need an internet connection to refresh.</div>
+</section>
+
+<section id="itinerary" class="page">
+ <h2>Itinerary</h2>
+ <p class="muted">A deliberately relaxed plan. Edit the notes to suit the day.</p>
+ <div class="card"><div class="row"><h3>Saturday · 19 Dec</h3><span class="tag">Town + sunset</span></div>
+  <div class="activity"><div class="time">6:00–7:30 AM</div><b>Arrive, reach stay, drop bags</b><div class="muted">Request early bag drop and washroom access. Don't assume early room check-in.</div></div>
+  <div class="activity"><div class="time">7:30–8:30 AM</div><b>Breakfast</b><div class="muted">Choose an affordable local breakfast in town.</div></div>
+  <div class="activity"><div class="time">8:30–10:30 AM</div><b>Maha Ganapati Temple → Mahabaleshwara Temple</b><div class="muted">Check temple timings and local photography/dress rules.</div></div>
+  <div class="activity"><div class="time">10:30–11:30 AM</div><b>Koti Teertha + market walk</b><div class="muted">Keep this gentle and take water.</div></div>
+  <div class="activity"><div class="time">11:30 AM–1:00 PM</div><b>Main Beach + lunch</b></div>
+  <div class="activity"><div class="time">1:00–3:30 PM</div><b>Check in / rest</b><div class="muted">Avoid the strongest afternoon sun.</div></div>
+  <div class="activity"><div class="time">4:00–6:30 PM</div><b>Kudle Beach sunset</b><div class="muted">Return before it gets dark; don't walk cliff trails at night.</div></div>
+  <div class="activity"><div class="time">7:00 PM onward</div><b>Dinner and rest</b></div>
+ </div>
+ <div class="card"><div class="row"><h3>Sunday · 20 Dec</h3><span class="tag">Om Beach + return</span></div>
+  <div class="activity"><div class="time">7:30–8:30 AM</div><b>Breakfast and check-out plan</b><div class="muted">Confirm where bags will be stored.</div></div>
+  <div class="activity"><div class="time">9:00–11:30 AM</div><b>Om Beach</b><div class="muted">Relax, photos and beach time only where swimming is permitted.</div></div>
+  <div class="activity"><div class="time">11:30 AM–1:00 PM</div><b>Lunch</b><div class="muted">Namaste Cafe is a scenic option; town food is usually more economical.</div></div>
+  <div class="activity"><div class="time">1:00–3:00 PM</div><b>Optional Kudle / rest</b><div class="muted">Skip the extra stop if tired or hot.</div></div>
+  <div class="activity"><div class="time">3:00–5:00 PM</div><b>Freshen up, pack and collect luggage</b></div>
+  <div class="activity"><div class="time">5:00–7:30 PM</div><b>Early dinner, return scooter, reach bus point</b><div class="muted">Aim to be at the boarding point by 8:00 PM.</div></div>
+  <div class="activity"><div class="time">9:00 PM</div><b>Return bus</b></div>
+ </div>
+ <div class="card"><h3>Optional swaps — don't overpack the day</h3><p><b>Mirjan Fort:</b> worthwhile heritage stop, but it takes a separate ride. Swap it in for a beach/rest block only if you both feel energetic and can return before dark.</p><p><b>Half Moon / Paradise:</b> coastal trail or boat access may be required. Only go if local conditions, trail and return boat are confirmed safe. Not a must-do.</p><p><b>Yana Caves / Murudeshwar:</b> leave for another trip; too much travel for this relaxed weekend.</p></div>
+</section>
+
+<section id="places" class="page">
+ <h2>Places & food notes</h2>
+ <p class="muted">Use this as a shortlist, not a guarantee of current hours, availability or prices. Verify locally.</p>
+ <div class="card"><h3>Priority places</h3>
+  <div class="item"><span>🏛️</span><span><b>Maha Ganapati Temple</b><div class="muted">Town visit; pair with Mahabaleshwara Temple.</div></span></div>
+  <div class="item"><span>🛕</span><span><b>Shree Mahabaleshwara Temple</b><div class="muted">Respect temple rules; check current visiting hours.</div></span></div>
+  <div class="item"><span>🌿</span><span><b>Koti Teertha</b><div class="muted">Peaceful tank near the temple area.</div></span></div>
+  <div class="item"><span>🏖️</span><span><b>Gokarna Main Beach</b><div class="muted">Convenient for your stay area.</div></span></div>
+  <div class="item"><span>🌅</span><span><b>Kudle Beach</b><div class="muted">Saturday sunset option.</div></span></div>
+  <div class="item"><span>🌊</span><span><b>Om Beach</b><div class="muted">Sunday morning beach visit.</div></span></div>
+ </div>
+ <div class="card"><h3>Optional quieter / heritage stops</h3>
+  <p><b>Mirjan Fort</b> — greenery and historic fort walls; separate scooter outing.</p>
+  <p><b>Half Moon Beach</b> — small cove; trail/boat conditions need checking.</p>
+  <p><b>Paradise Beach</b> — access can be difficult; avoid isolated visits and confirm safe return.</p>
+  <p><b>Belekan / Middle Beach area</b> — quieter coastline; check exact access and road condition before riding.</p>
+ </div>
+ <div class="card"><h3>Cafés & food ideas</h3>
+  <table><tr><th>Place</th><th>Use it for</th><th>Cost guide</th></tr>
+  <tr><td>Shree Shakti Cafe / local tiffin</td><td>Breakfast, simple meal</td><td>₹80–₹180 pp*</td></tr>
+  <tr><td>Town restaurants / thali</td><td>Value lunch</td><td>₹120–₹250 pp*</td></tr>
+  <tr><td>Giri's Cafe, Kudle side</td><td>Café meal / snacks</td><td>₹250–₹500 pp*</td></tr>
+  <tr><td>Mantra Cafe, Kudle</td><td>View and drinks</td><td>₹300–₹500 pp*</td></tr>
+  <tr><td>Namaste Cafe, Om Beach</td><td>Scenic meal</td><td>₹350–₹600 pp*</td></tr></table>
+  <p class="tiny">*Indicative planning estimates only. Menus and prices change; check before ordering.</p>
+ </div>
+</section>
+
+<section id="checklist" class="page">
+ <h2>Checklists</h2><p class="muted">Tick items as you pack. Progress is saved automatically on this device.</p>
+ <div class="card"><div class="row"><h3>Overall completion</h3><b id="checkPct">0%</b></div><div class="bar"><span id="checkBar"></span></div></div>
+ <div id="checklistRoot"></div>
+ <div class="card"><h3>Before departure</h3><div id="beforeRoot"></div></div>
+</section>
+
+<section id="expenses" class="page">
+ <h2>Expense tracker</h2>
+ <p class="muted">Record shared and personal expenses manually. No bank or UPI account connection is used.</p>
+ <div class="grid">
+  <div class="metric"><small>Total trip spending</small><strong id="totalSpend">₹0</strong></div>
+  <div class="metric"><small>Average per traveller</small><strong id="avgSpend">₹0</strong></div>
+  <div class="metric"><small>Traveller 1 paid</small><strong id="paid1">₹0</strong></div>
+  <div class="metric"><small>Traveller 2 paid</small><strong id="paid2">₹0</strong></div>
+ </div>
+ <div class="card" style="margin-top:12px"><h3>Add an expense</h3>
+  <form id="expenseForm" class="formgrid">
+   <div><label>Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250"></div>
+   <div><label>Date</label><input id="expenseDate" type="date" value="2026-12-19" required></div>
+   <div><label>Category</label><select id="category"><option>Food</option><option>Transport</option><option>Stay</option><option>Activities</option><option>Shopping</option><option>Other</option></select></div>
+   <div><label>Paid by</label><select id="paidBy"><option value="1">Traveller 1</option><option value="2">Traveller 2</option></select></div>
+   <div><label>Split</label><select id="split"><option value="shared">Shared equally</option><option value="personal1">Traveller 1 only</option><option value="personal2">Traveller 2 only</option></select></div>
+   <div><label>Payment mode</label><select id="mode"><option>UPI</option><option>Cash</option><option>Card</option><option>Other</option></select></div>
+   <div class="full"><label>Description</label><input id="description" placeholder="e.g. lunch / petrol / parking"></div>
+   <div class="full"><button type="submit">＋ Add expense</button></div>
+  </form>
+ </div>
+ <div class="card"><h3>Who owes whom? (shared expenses only)</h3><p id="settlement" class="muted">Add shared expenses to calculate settlement.</p><p class="tiny">Personal expenses are assigned to the selected traveller and excluded from the shared settlement. Shared costs are split 50/50.</p></div>
+ <div class="card"><div class="row"><h3>Expense history</h3><button class="ghost" onclick="clearExpenses()">Clear all</button></div><div id="expenseList" class="stack"></div></div>
+</section>
+
+<section id="settings" class="page">
+ <h2>Trip settings & backup</h2>
+ <div class="card"><h3>Trip details</h3>
+  <div class="formgrid">
+   <div><label>Trip name</label><input id="tripName" value="Gokarna getaway"></div>
+   <div><label>Travellers</label><input value="2" disabled></div>
+   <div><label>Outbound bus</label><input value="18 Dec · 9:50 PM" disabled></div>
+   <div><label>Arrival</label><input value="19 Dec · 6:00 AM" disabled></div>
+   <div><label>Return bus</label><input value="20 Dec · 9:00 PM" disabled></div>
+   <div><label>Scooter quote</label><input value="₹500/day" disabled></div>
+   <div class="full"><label>Stay name / address (fill in)</label><input id="stayInfo" placeholder="Enter your booked stay details"></div>
+   <div><label>Traveller 1 label</label><input id="person1" value="Traveller 1"></div>
+   <div><label>Traveller 2 label</label><input id="person2" value="Traveller 2"></div>
+   <div class="full"><button type="button" onclick="saveSettings()">Save trip details</button></div>
+  </div>
+ </div>
+ <div class="card"><h3>Backup your data</h3><p class="muted">Export a backup before switching phones or clearing browser data. Import it later to restore your checklist and expenses.</p><div class="stack"><button onclick="exportData()">⬇ Export backup</button><label class="btn secondary" style="text-align:center">Import backup JSON<input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></label></div></div>
+ <div class="card"><h3>Privacy and offline use</h3><p class="muted">Your entries are stored locally in this browser using localStorage. There is no account, analytics, cloud sync or payment integration. Anyone with access to this browser profile may be able to see the data.</p><p class="muted">For phone installation, host this folder on a private HTTPS static site (for example GitHub Pages) once, open it on your phone and choose “Add to Home Screen”. After the first successful load, the app shell can work offline. The downloaded HTML can also be opened directly, but install/offline caching differs by browser.</p></div>
+</section>
+</main>
+<nav class="tabs">
+ <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><b>⌂</b>Home</button>
+ <button data-page="itinerary" onclick="showPage('itinerary')"><b>▤</b>Plan</button>
+ <button data-page="places" onclick="showPage('places')"><b>⌖</b>Places</button>
+ <button data-page="checklist" onclick="showPage('checklist')"><b>☑</b>Lists</button>
+ <button data-page="expenses" onclick="showPage('expenses')"><b>₹</b>Spend</button>
+ <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>More</button>
+</nav>
+<script>
+const KEY='gokarna-trip-manager-v1';
+const defaultLists=[
+{name:'Documents & money',items:['Government photo ID','Valid driving licence','Bus tickets saved offline','Stay booking details saved offline','Emergency contacts saved','Cash in small notes','UPI/payment apps checked']},
+{name:'Clothes & footwear',items:['2–3 comfortable outfits','Temple-appropriate outfit','Extra clothes for return journey','Comfortable walking shoes / sandals with grip','Flip-flops for beach','Nightwear','Small bag for wet clothes']},
+{name:'Sun & beach',items:['Sunscreen SPF 30–50','Sunglasses','Cap or hat','Refillable water bottle','Quick-dry towel','Waterproof phone pouch','Small day backpack']},
+{name:'Health & toiletries',items:['Personal medicines','Basic first-aid and band-aids','ORS / electrolyte sachets','Mosquito repellent','Hand sanitiser and tissues','Toothbrush and toothpaste','Personal toiletries']},
+{name:'Electronics & travel',items:['Phone charger and cable','Power bank','Earphones','Torch / flashlight','Offline map area downloaded','Small luggage lock','Bus snacks']},
+{name:'Scooter safety',items:['Check two helmets included','Inspect scooter and photograph damage','Check brakes, tyres, lights and mirrors','Confirm deposit, fuel and late fee','Confirm return deadline and breakdown contact']}
+];
+const beforeItems=['Confirm Sunday luggage storage and washroom access with stay','Confirm scooter rate, deposit, fuel and return time','Confirm two helmets and licence requirements','Save bus operator and boarding point contact','Check forecast again before departure','Check beach flags / lifeguard advice each day','Share stay and travel details with a trusted person'];
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{checks:{},expenses:[],settings:{}}}catch(e){return{checks:{},expenses:[],settings:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='expenses')renderExpenses()}
+function renderChecks(){let root=document.getElementById('checklistRoot'),done=0,total=0;root.innerHTML='';defaultLists.forEach((group,gi)=>{let card=document.createElement('div');card.className='card';let h=document.createElement('h3');h.textContent=group.name;card.appendChild(h);group.items.forEach((item,ii)=>{let key=gi+'-'+ii;total++;if(state.checks[key])done++;let row=document.createElement('label');row.className='item'+(state.checks[key]?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!state.checks[key];cb.addEventListener('change',()=>{state.checks[key]=cb.checked;save()});let span=document.createElement('span');span.textContent=item;row.append(cb,span);card.appendChild(row)});root.appendChild(card)});let b=document.getElementById('beforeRoot');b.innerHTML='';beforeItems.forEach((item,i)=>{let key='before-'+i;total++;if(state.checks[key])done++;let row=document.createElement('label');row.className='item'+(state.checks[key]?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!state.checks[key];cb.addEventListener('change',()=>{state.checks[key]=cb.checked;save()});let span=document.createElement('span');span.textContent=item;row.append(cb,span);b.appendChild(row)});let pct=Math.round(done/total*100);document.getElementById('checkPct').textContent=pct+'%';document.getElementById('checkBar').style.width=pct+'%';document.getElementById('progressText').textContent=pct+'%';document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressDetail').textContent=done+' of '+total+' preparation items completed.'}
+document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(document.getElementById('amount').value);if(!amount||amount<=0)return;state.expenses.push({id:Date.now(),amount,date:document.getElementById('expenseDate').value,category:document.getElementById('category').value,paidBy:document.getElementById('paidBy').value,split:document.getElementById('split').value,mode:document.getElementById('mode').value,description:document.getElementById('description').value.trim()});e.target.reset();document.getElementById('expenseDate').value='2026-12-19';save();showPage('expenses')});
+function renderExpenses(){let ex=state.expenses,total=ex.reduce((a,x)=>a+x.amount,0),p1=ex.filter(x=>x.paidBy==='1').reduce((a,x)=>a+x.amount,0),p2=total-p1;document.getElementById('totalSpend').textContent=money(total);document.getElementById('avgSpend').textContent=money(total/2);document.getElementById('paid1').textContent=money(p1);document.getElementById('paid2').textContent=money(p2);document.getElementById('dashTotal').textContent=money(total);document.getElementById('dashEach').textContent=money(total/2);
+let shared=ex.filter(x=>x.split==='shared'),sharedTotal=shared.reduce((a,x)=>a+x.amount,0),paid1=shared.filter(x=>x.paidBy==='1').reduce((a,x)=>a+x.amount,0),paid2=sharedTotal-paid1,net=paid1-sharedTotal/2;let s=document.getElementById('settlement');s.textContent=shared.length? (Math.abs(net)<.01?'Shared expenses are currently balanced.':(net>0?'Traveller 2 owes Traveller 1 ':'Traveller 1 owes Traveller 2 ')+money(Math.abs(net))):'Add shared expenses to calculate settlement.';
+let list=document.getElementById('expenseList');list.innerHTML='';if(!ex.length){list.innerHTML='<p class="muted">No expenses added yet. Add your first expense above.</p>';return}ex.slice().reverse().forEach(x=>{let div=document.createElement('div');div.className='row';div.style.alignItems='flex-start';let left=document.createElement('div');let b=document.createElement('b');b.textContent=x.description||x.category;let sub=document.createElement('div');sub.className='tiny';sub.textContent=[x.date,x.category,'Paid by '+(x.paidBy==='1'?'Traveller 1':'Traveller 2'),x.split==='shared'?'Shared equally':x.split==='personal1'?'Traveller 1 personal':'Traveller 2 personal',x.mode].join(' · ');left.append(b,sub);let right=document.createElement('div');right.style.whiteSpace='nowrap';right.textContent=money(x.amount);let del=document.createElement('button');del.className='ghost';del.textContent='×';del.title='Delete expense';del.onclick=()=>{if(confirm('Delete this expense?')){state.expenses=state.expenses.filter(y=>y.id!==x.id);save()}};right.appendChild(del);div.append(left,right);list.appendChild(div)})}
+function clearExpenses(){if(confirm('Delete all recorded expenses? This cannot be undone unless you exported a backup.')){state.expenses=[];save()}}
+function saveSettings(){state.settings={tripName:document.getElementById('tripName').value,stayInfo:document.getElementById('stayInfo').value,person1:document.getElementById('person1').value,person2:document.getElementById('person2').value};save();alert('Trip details saved on this device.')}
+function applySettings(){let s=state.settings||{};for(let [id,key] of [['tripName','tripName'],['stayInfo','stayInfo'],['person1','person1'],['person2','person2']])if(s[key]!==undefined)document.getElementById(id).value=s[key]}
+function exportData(){let blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='gokarna-trip-backup.json';a.click();URL.revokeObjectURL(url)}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.state||!Array.isArray(d.state.expenses)||!d.state.checks)throw Error();if(confirm('Replace the current app data with this backup?')){state=d.state;save();applySettings();alert('Backup restored.')}}catch(e){alert('This does not look like a valid Gokarna backup file.')}};r.readAsText(f);ev.target.value=''}
+function renderAll(){renderChecks();renderExpenses()}
+applySettings();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
